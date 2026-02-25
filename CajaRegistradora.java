@@ -4,48 +4,25 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-/**
- * Aplicación de Caja Registradora en Java Swing.
- * Calcula la devuelta (cambio) usando denominaciones de billetes y monedas,
- * considerando la existencia disponible de cada denominación.
- *
- * Optimización de memoria:
- * - Variables globales (de instancia): solo las que persisten durante toda la vida del objeto
- *   (denominaciones, existencias, componentes de UI que se actualizan).
- * - Variables locales: usadas dentro de métodos donde su alcance es limitado,
- *   permitiendo al GC liberar memoria cuando el método termina.
- */
 public class CajaRegistradora extends JFrame {
 
-    // ── Variables globales (de instancia) ──────────────────────────────────────
-    // Arreglo de denominaciones disponibles (constante lógica, no cambia)
     private final int[] denominaciones = {50000, 20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50};
 
-    // Arreglo de existencias por cada denominación (se modifica en ejecución)
     private final int[] existencias = new int[denominaciones.length];
 
-    // Tipo de presentación: "billete" o "moneda" según la denominación
     private final String[] presentacion = new String[denominaciones.length];
 
-    // ── Componentes de UI que necesitan acceso global ──────────────────────────
     private JComboBox<String> comboDenominacion;
     private JTextField txtExistencia;
     private JTextField txtValorDevolver;
     private DefaultTableModel modeloTabla;
     private JTextArea txtResultado;
 
-    /**
-     * Constructor: inicializa datos y construye la interfaz gráfica.
-     */
     public CajaRegistradora() {
         inicializarDatos();
         construirInterfaz();
     }
 
-    /**
-     * Inicializa las existencias en 0 y asigna la presentación
-     * ("billete" para >= 1000, "moneda" para < 1000).
-     */
     private void inicializarDatos() {
         for (int i = 0; i < denominaciones.length; i++) {
             existencias[i] = 0;
@@ -53,27 +30,19 @@ public class CajaRegistradora extends JFrame {
         }
     }
 
-    /**
-     * Construye toda la interfaz gráfica Swing.
-     * Las variables de layout y paneles son locales porque solo se usan aquí.
-     */
     private void construirInterfaz() {
-        // ── Configuración del JFrame ───────────────────────────────────────────
         setTitle("Caja Registradora");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
         setLayout(new BorderLayout(10, 10));
 
-        // ── Panel superior: selección de denominación y actualización ──────────
         JPanel panelSuperior = new JPanel(new GridBagLayout());
         panelSuperior.setBorder(BorderFactory.createEmptyBorder(15, 15, 5, 15));
 
-        // Variable local: restricciones de GridBag (solo se usa en este método)
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Fila 0: Denominación
         gbc.gridx = 0;
         gbc.gridy = 0;
         JLabel lblDenominacion = new JLabel("Denominación");
@@ -82,7 +51,6 @@ public class CajaRegistradora extends JFrame {
 
         gbc.gridx = 1;
         gbc.gridwidth = 2;
-        // Crear items para el combo (variable local, solo se usa aquí)
         String[] itemsDenominacion = new String[denominaciones.length];
         for (int i = 0; i < denominaciones.length; i++) {
             itemsDenominacion[i] = String.valueOf(denominaciones[i]);
@@ -92,7 +60,6 @@ public class CajaRegistradora extends JFrame {
         panelSuperior.add(comboDenominacion, gbc);
         gbc.gridwidth = 1;
 
-        // Fila 1: Actualizar Existencia
         gbc.gridx = 0;
         gbc.gridy = 1;
         JButton btnActualizar = new JButton("Actualizar Existencia");
@@ -133,7 +100,7 @@ public class CajaRegistradora extends JFrame {
         modeloTabla = new DefaultTableModel(columnas, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // Tabla no editable
+                return false;
             }
         };
         JTable tablaResultados = new JTable(modeloTabla);
@@ -146,7 +113,6 @@ public class CajaRegistradora extends JFrame {
 
         add(scrollTabla, BorderLayout.CENTER);
 
-        // ── Panel inferior: área de texto para mensaje detallado ───────────────
         txtResultado = new JTextArea(5, 40);
         txtResultado.setEditable(false);
         txtResultado.setFont(new Font("Monospaced", Font.PLAIN, 12));
@@ -161,9 +127,6 @@ public class CajaRegistradora extends JFrame {
 
         add(panelInferior, BorderLayout.SOUTH);
 
-        // ── Eventos ────────────────────────────────────────────────────────────
-
-        // Mostrar existencia actual al cambiar denominación seleccionada
         comboDenominacion.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -175,7 +138,6 @@ public class CajaRegistradora extends JFrame {
             }
         });
 
-        // Botón Actualizar Existencia
         btnActualizar.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -183,7 +145,6 @@ public class CajaRegistradora extends JFrame {
             }
         });
 
-        // Botón Devolver
         btnDevolver.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -191,23 +152,14 @@ public class CajaRegistradora extends JFrame {
             }
         });
 
-        // ── Ajustar y mostrar ventana ──────────────────────────────────────────
         pack();
         setLocationRelativeTo(null);
         setVisible(true);
 
-        // Disparar evento inicial para mostrar existencia de la primera denominación
         comboDenominacion.setSelectedIndex(0);
     }
 
-    /**
-     * Actualiza la existencia de la denominación seleccionada.
-     * Usa variables locales para el índice y el valor parseado.
-     *
-     * @param lblExistencia etiqueta donde se muestra la existencia actual
-     */
     private void actualizarExistencia(JLabel lblExistencia) {
-        // Variables locales: solo viven durante la ejecución de este método
         int indice = comboDenominacion.getSelectedIndex();
         String textoExistencia = txtExistencia.getText().trim();
 
@@ -241,14 +193,7 @@ public class CajaRegistradora extends JFrame {
         }
     }
 
-    /**
-     * Calcula la devuelta usando un algoritmo voraz (greedy) limitado por existencias.
-     * Todas las variables del cálculo son locales para optimizar memoria.
-     *
-     * @param lblExistencia etiqueta donde se muestra la existencia actual
-     */
     private void calcularDevuelta(JLabel lblExistencia) {
-        // Variable local: texto ingresado por el usuario
         String textoValor = txtValorDevolver.getText().trim();
 
         if (textoValor.isEmpty()) {
@@ -259,7 +204,6 @@ public class CajaRegistradora extends JFrame {
         }
 
         try {
-            // Variable local: monto restante a devolver
             int valorRestante = Integer.parseInt(textoValor);
 
             if (valorRestante <= 0) {
@@ -269,47 +213,36 @@ public class CajaRegistradora extends JFrame {
                 return;
             }
 
-            // Limpiar tabla y área de texto
             modeloTabla.setRowCount(0);
             txtResultado.setText("");
 
-            // Variable local: arreglo temporal para almacenar cuántas unidades
-            // de cada denominación se usan en la devuelta
             int[] devuelta = new int[denominaciones.length];
 
-            // Variable local: StringBuilder para construir el mensaje de salida
             StringBuilder mensaje = new StringBuilder("La devuelta se compone de:\n");
 
-            // Variable local: bandera para saber si se encontró al menos una denominación
             boolean hayDevuelta = false;
 
-            // ── Algoritmo voraz (greedy) ───────────────────────────────────────
             for (int i = 0; i < denominaciones.length; i++) {
                 if (valorRestante <= 0) {
                     break;
                 }
 
-                // Variable local: cantidad máxima posible de esta denominación
                 int cantidadNecesaria = valorRestante / denominaciones[i];
 
-                // Limitar por la existencia disponible
                 int cantidadUsada = Math.min(cantidadNecesaria, existencias[i]);
 
                 if (cantidadUsada > 0) {
                     devuelta[i] = cantidadUsada;
                     valorRestante -= cantidadUsada * denominaciones[i];
 
-                    // Descontar de la existencia
                     existencias[i] -= cantidadUsada;
 
-                    // Agregar fila a la tabla
                     modeloTabla.addRow(new Object[]{
                             cantidadUsada,
                             presentacion[i],
                             denominaciones[i]
                     });
 
-                    // Construir mensaje de texto
                     mensaje.append(cantidadUsada)
                             .append(" ")
                             .append(presentacion[i])
@@ -323,15 +256,11 @@ public class CajaRegistradora extends JFrame {
                 }
             }
 
-            // Verificar si quedó un residuo que no se pudo cubrir
             if (valorRestante > 0) {
                 mensaje.append("\n⚠ No se pudo completar la devuelta.\n");
                 mensaje.append("Faltante: $ ").append(String.format("%,d", valorRestante)).append("\n");
                 mensaje.append("(No hay suficiente existencia en las denominaciones).");
 
-                // Revertir las existencias usadas si no se pudo completar
-                // (Decisión de diseño: se podría entregar parcial o revertir)
-                // Aquí entregamos lo que se pueda y avisamos del faltante.
             }
 
             if (!hayDevuelta && valorRestante > 0) {
@@ -341,7 +270,6 @@ public class CajaRegistradora extends JFrame {
 
             txtResultado.setText(mensaje.toString());
 
-            // Actualizar etiqueta de existencia de la denominación seleccionada
             int indiceActual = comboDenominacion.getSelectedIndex();
             if (indiceActual >= 0) {
                 lblExistencia.setText("Existencia actual de $"
@@ -355,11 +283,6 @@ public class CajaRegistradora extends JFrame {
         }
     }
 
-    /**
-     * Punto de entrada de la aplicación.
-     * Se usa SwingUtilities.invokeLater para asegurar que la UI
-     * se cree en el Event Dispatch Thread (EDT).
-     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
